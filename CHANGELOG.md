@@ -4,6 +4,8 @@ All notable changes to `workbench-shell` are documented here.
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-11-29
+
 ### Changed
 
 - **`wb tools install direnv` and `wb tools install fzf` on a Mac without Homebrew now say how to get it.**
