@@ -4,6 +4,14 @@ All notable changes to `workbench-shell` are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- **`wb tools install direnv` and `wb tools install fzf` on a Mac without Homebrew now say how to get it.**
+  The stops used to read only "Homebrew required on macOS" (direnv) or
+  "brew is required on macOS" (fzf). On a host that has workbench-distro
+  they now name `wb tools install brew`; anywhere else they link
+  https://brew.sh.
+
 ## [0.9.1] - 2026-11-22
 
 ### Changed
