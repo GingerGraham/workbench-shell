@@ -14,6 +14,19 @@
 # as do _wb_gh_release_asset_url (Core API 1.8, workbench-core D90),
 # _wb_gh_asset_digest and _wb_fetch_verified.
 
+# _shell_brew_missing — the stop message for a macOS install
+# that needs Homebrew. `wb tools install brew` comes from workbench-distro
+# (workbench-core D134), so it is named only on a host that has it; anywhere
+# else the message links Homebrew. workbench_tools_lookup is core's own tool
+# registry lookup, and is absent when this file is sourced outside `wb tools`.
+_shell_brew_missing() {
+    if command -v workbench_tools_lookup &>/dev/null && workbench_tools_lookup brew &>/dev/null; then
+        log_error "brew is required on macOS. Install it with: wb tools install brew"
+    else
+        log_error "brew is required on macOS. Install Homebrew from https://brew.sh, then run this again."
+    fi
+}
+
 # ── Oh-My-Posh install ────────────────────────────────────────────────────────
 
 _omp-install-linux() {
@@ -483,7 +496,7 @@ _direnv-install-arch() {
 }
 
 _direnv-install-mac() {
-    command -v brew &>/dev/null || { log_error "Homebrew required on macOS"; return 1; }
+    command -v brew &>/dev/null || { _shell_brew_missing; return 1; }
     if command -v direnv &>/dev/null; then brew upgrade direnv; else brew install direnv; fi
 }
 
@@ -583,7 +596,7 @@ _fzf-install-arch() {
 }
 
 _fzf-install-mac() {
-    command -v brew &>/dev/null || { log_error "brew is required on macOS"; return 1; }
+    command -v brew &>/dev/null || { _shell_brew_missing; return 1; }
     if command -v fzf &>/dev/null; then brew upgrade fzf; else brew install fzf; fi
 }
 
