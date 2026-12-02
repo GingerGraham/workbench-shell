@@ -105,7 +105,7 @@ _wb_gh_asset_digest() {
         | sed -n 's/^sha256://p'
 }
 # Copies the fixture archive named by FIXTURE_ARCHIVE; no network.
-_download_file_robust() { cp "${FIXTURE_ARCHIVE}" "$2"; }
+_download_file_robust() { echo "download $1" >> "${CALL_LOG}"; cp "${FIXTURE_ARCHIVE}" "$2"; }
 _wb_fetch_verified() {
     local url="$1" dest="$2" expected="$3" actual
     _download_file_robust "${url}" "${dest}.part" || return 1
@@ -483,6 +483,22 @@ rm -rf "${HOME}/.local"
 [[ ! -e "${HOME}/.local/bin/zoxide" ]] \
     && ok "binary route: a SHA-256 that does not match installs nothing" \
     || fail "binary route installed a mismatching archive"
+
+# A missing tar is named before anything is downloaded.
+clear_stubs; mkcurl
+mkstub dnf 'exit 1'
+mkstub rpm 'exit 1'
+api_json "\"sha256:${GOOD_SHA}\"" > "${WORK}/api.json"
+rm -rf "${HOME}/.local"
+: > "${OUTPUT_LOG}"; : > "${CALL_LOG}"
+mv "${WORK}/base/tar" "${WORK}/base/tar.off"
+hash -r    # bash remembers where it found tar earlier in this run
+(WORKBENCH_OS=Linux WORKBENCH_DISTRO=rhel WORKBENCH_ARCH=x86_64 install-zoxide) >/dev/null
+mv "${WORK}/base/tar.off" "${WORK}/base/tar"
+grep -q "zoxide: tar is required to unpack zoxide-0.9.9-x86_64-unknown-linux-musl.tar.gz" "${OUTPUT_LOG}" \
+    && ! grep -q '^download' "${CALL_LOG}" && [[ ! -e "${HOME}/.local/bin/zoxide" ]] \
+    && ok "binary route: no tar on PATH: says so before downloading, installs nothing" \
+    || fail "binary route without tar: log=$(cat "${OUTPUT_LOG}") calls=$(cat "${CALL_LOG}")"
 
 # 7f. Tools with no fallback stop at the package.
 clear_stubs; mkstub dnf 'exit 1'; mkstub rpm 'exit 1'
