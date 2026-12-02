@@ -4,6 +4,8 @@ All notable changes to `workbench-shell` are documented here.
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-02
+
 ### Added
 
 - **`wb tools install zoxide fd bat ripgrep btop tmux dig lsof`.** This
