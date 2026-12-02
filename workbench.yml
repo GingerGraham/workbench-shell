@@ -17,7 +17,7 @@ sync:
 overrides_src: shell/overrides.sh
 
 info:
-  description: "Shell/editor/prompt layer — aliases, direnv, fzf, and omp/starship/omz prompt engines"
+  description: "Shell/editor/prompt layer — aliases, direnv, fzf, zoxide, everyday CLI tools, and omp/starship/omz prompt engines"
 
 deploy:
   # Whole files (D81 lifecycle): neither tool can include another config
@@ -61,9 +61,11 @@ register:
       tier: tools
     - src: shell/fzf.sh
       tier: tools
+    - src: shell/zoxide.sh
+      tier: tools
   installers:
     - src: shell/installers.sh
   getters:
     - name: shell
       function: get-shell-functions
-      label: "Shell/prompt/editor helpers (aliases, direnv, fzf, prompt engines)"
+      label: "Shell/prompt/editor helpers (aliases, direnv, fzf, zoxide, prompt engines)"
