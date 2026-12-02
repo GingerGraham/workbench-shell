@@ -48,7 +48,21 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "${WORK}"' EXIT
 REAL_HOME="${HOME}"
 export HOME="${WORK}/home"
-mkdir -p "${HOME}" "${WORK}/bin" "${WORK}/empty"
+mkdir -p "${HOME}" "${WORK}/bin" "${WORK}/empty" "${WORK}/base"
+# A PATH of the system utilities with the tools under test, and the package
+# managers, left out, so that an fd, fdfind or rg the host has installed
+# (Debian's fd-find, say) is never found. Stub tools go in ${WORK}/bin, ahead
+# of it.
+for _dir in /usr/bin /bin; do
+    for _f in "${_dir}"/*; do
+        _n="${_f##*/}"
+        case "${_n}" in
+            fd|fdfind|fdclone|rg|bat|batcat|zoxide|btop|tmux|dig|lsof|brew|dnf|yum|rpm|apt-get|apt-cache|pacman|zypper|sudo|run0) continue ;;
+        esac
+        [[ -e "${WORK}/base/${_n}" ]] || ln -s "${_f}" "${WORK}/base/${_n}" 2>/dev/null
+    done
+done
+unset _dir _f _n
 CALL_LOG="${WORK}/calls"
 : > "${CALL_LOG}"
 OUTPUT_LOG="${WORK}/messages"
@@ -148,11 +162,9 @@ done <<< "${PKG_TABLE}"
 
 # ── 3. installed-fd ─────────────────────────────────────────────────────────
 SAVED_PATH="${PATH}"
-PATH="${WORK}/bin:/usr/bin:/bin"
+PATH="${WORK}/bin:${WORK}/base"
 clear_stubs
-if command -v fd &>/dev/null || command -v fdfind &>/dev/null; then
-    echo "SKIP: the host has an fd or fdfind in /usr/bin; installed-fd cases need a clean PATH"
-else
+if true; then
     installed-fd && fail "installed-fd: true with no fd at all" || ok "installed-fd: false with no fd at all"
     mkstub fdfind 'echo "fdfind 10.2.0"'
     installed-fd && ok "installed-fd: true with a stub fdfind" || fail "installed-fd: false with a stub fdfind"
@@ -230,14 +242,10 @@ run_aliases() {
         echo "source '${REPO_ROOT}/shell/aliases.sh' || exit 9"
         printf '%s\n' "${after}"
     } > "${script}"
-    command env -i HOME="${HOME}" PATH="${pathdir}:/usr/bin:/bin" WORKBENCH_OS=Linux "$(command -v "${shell_bin}")" "${script}" 2>&1
+    command env -i HOME="${HOME}" PATH="${pathdir}:${WORK}/base" WORKBENCH_OS=Linux "$(command -v "${shell_bin}")" "${script}" 2>&1
 }
 for sh in bash zsh; do
     if ! command -v "${sh}" &>/dev/null; then echo "SKIP: ${sh} not installed"; continue; fi
-    if command -v fd &>/dev/null || command -v fdfind &>/dev/null; then
-        echo "SKIP: ${sh}: the host has an fd or fdfind in /usr/bin"
-        continue
-    fi
     out="$(run_aliases "${sh}" "${WORK}/p-fdfind" 'alias fd')"
     case "${out}" in
         *"fd="*fdfind*) ok "${sh}: aliases.sh defines fd as fdfind when only fdfind exists" ;;
@@ -342,7 +350,7 @@ for sh in bash zsh; do
 done
 
 # ── 7. The installers ───────────────────────────────────────────────────────
-PATH="${WORK}/bin:/usr/bin:/bin"
+PATH="${WORK}/bin:${WORK}/base"
 : > "${CALL_LOG}"
 mkdir -p "${WORK}/foreign"
 
