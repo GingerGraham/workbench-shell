@@ -35,10 +35,14 @@ check_no=0
 ok()   { check_no=$((check_no + 1)); echo "OK:   [$check_no] $*"; }
 fail() { check_no=$((check_no + 1)); echo "FAIL: [$check_no] $*"; FAILED=$((FAILED + 1)); }
 
-if command -v sha256sum &>/dev/null; then
-    sha256_of() { sha256sum "$1" | awk '{print $1}'; }
-elif command -v shasum &>/dev/null; then
-    sha256_of() { shasum -a 256 "$1" | awk '{print $1}'; }
+# Resolved to an absolute path now: later the PATH is cut down to system
+# utilities, and on macOS sha256sum, if present, is Homebrew's.
+SHA256_BIN="$(command -v sha256sum 2>/dev/null || command -v shasum 2>/dev/null || true)"
+if [[ -n "${SHA256_BIN}" ]]; then
+    case "${SHA256_BIN}" in
+        */shasum) sha256_of() { "${SHA256_BIN}" -a 256 "$1" | awk '{print $1}'; } ;;
+        *)        sha256_of() { "${SHA256_BIN}" "$1" | awk '{print $1}'; } ;;
+    esac
 else
     echo "SKIP: neither sha256sum nor shasum is installed"
     exit 0
