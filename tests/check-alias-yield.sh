@@ -132,7 +132,7 @@ tmux-reload')"
         -e '^[[:space:]]*workbench_alias_define [a-zA-Z0-9_.-]+[[:space:]]' "${REPO_ROOT}/shell/aliases.sh" \
         | sed -E 's/^[[:space:]]*(alias|workbench_alias_define) ([a-zA-Z0-9_.-]+)[=[:space:]].*/\2/' | sort -u)"
     # A stub for every tool the conditional blocks look for.
-    for tool in ip netstat bat batcat btop htop python3 pip3 acpi code-insiders wl-copy nautilus \
+    for tool in ip netstat bat batcat fdfind btop htop python3 pip3 acpi code-insiders wl-copy nautilus \
                 nordvpn cmatrix it2profile get-functions wb dig curl; do
         printf '#!/usr/bin/env bash\nexit 0\n' > "${WORK}/bin/${tool}"
         chmod +x "${WORK}/bin/${tool}"
@@ -152,7 +152,7 @@ tmux-reload')"
         && ok "${sh}: plain host: every alias named in aliases.sh is defined" \
         || fail "${sh}: plain host: aliases not defined:${missing}"
     # Clear the stubs again so later shells start from the same PATH.
-    for tool in ip netstat bat batcat btop htop python3 pip3 acpi code-insiders wl-copy nautilus \
+    for tool in ip netstat bat batcat fdfind btop htop python3 pip3 acpi code-insiders wl-copy nautilus \
                 nordvpn cmatrix it2profile get-functions wb dig curl; do
         rm -f "${WORK}/bin/${tool}"
     done

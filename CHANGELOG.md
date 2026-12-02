@@ -4,6 +4,30 @@ All notable changes to `workbench-shell` are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- **`wb tools install zoxide fd bat ripgrep btop tmux dig lsof`.** This
+  module's aliases and fzf setup already used these tools without installing
+  any of them. Each installer uses your distro's package, upgraded in place
+  when it is already installed. zoxide, fd, bat and ripgrep fall back to the
+  upstream release when the distro has no package, checked against the
+  SHA-256 GitHub publishes for it. A copy you installed some other way is
+  left alone, and `dig` and `lsof` on macOS are not installed because the
+  system already has them. Workbench does not enable EPEL; the installer
+  says when a tool comes from it.
+- **zoxide shell integration.** `z` jumps to a directory you've visited and
+  `zi` picks one. Set `ZOXIDE_CMD="cd"` in your overrides file to have `cd`
+  and `cdi` use zoxide instead. A name you already have as an alias or
+  function is left alone, and an existing `zoxide init` in your own startup
+  file is not repeated.
+
+### Fixed
+
+- **fzf's file defaults and the `fd` alias on Debian and Ubuntu.** There the
+  tool is installed as `fdfind`, because `fd` is another program. fzf now
+  names `fdfind` first, `fd` is aliased to it when no `fd` command exists,
+  and the installer's check ignores the other program.
+
 ## [0.9.2] - 2026-11-29
 
 ### Changed

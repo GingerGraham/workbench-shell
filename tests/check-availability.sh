@@ -55,6 +55,8 @@ grep -Eho \
     -e '^[[:space:]]*alias [a-zA-Z0-9_.-]+=' \
     -e '^[[:space:]]*workbench_alias_define [a-zA-Z0-9_.-]+[[:space:]]' "$@" \
     | sed -E 's/^[[:space:]]*(alias|workbench_alias_define) ([a-zA-Z0-9_.-]+)[=[:space:]].*/\2/' >> "${WORK}/names"
+# Names zoxide generates when it is initialised (shell/zoxide.sh).
+printf '%s\n' z zi >> "${WORK}/names"
 sort -u -o "${WORK}/names" "${WORK}/names"
 
 # A PATH with only basic utilities, and one that adds a stub for every tool
@@ -66,10 +68,20 @@ for t in ls cat grep sed awk head tail tr sort uniq dirname basename uname \
 done
 for t in ip netstat bat batcat btop htop dig curl ssh-add python3 pip3 acpi \
          tmux code code-insiders wl-copy nautilus nordvpn cmatrix it2profile \
-         wb oh-my-posh starship direnv fzf fd; do
+         wb oh-my-posh starship direnv fzf fdfind; do
     printf '#!/bin/sh\nexit 0\n' > "${WORK}/tools/${t}"
     chmod +x "${WORK}/tools/${t}"
 done
+# zoxide defines z and zi from the code `zoxide init` prints, so the stub
+# prints that code. shell/zoxide.sh declares both names, but neither is
+# written in any file, so they are added to the list of names below.
+cat > "${WORK}/tools/zoxide" <<'STUB'
+#!/bin/sh
+echo '__zoxide_z() { :; }'
+echo 'z() { :; }'
+echo 'zi() { :; }'
+STUB
+chmod +x "${WORK}/tools/zoxide"
 
 # The script each shell runs: stubs, every file sourced, then one line per
 # name — "<name> <defined 0|1> <predicate none|0|1>" — on fd 3.

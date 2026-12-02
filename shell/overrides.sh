@@ -32,3 +32,8 @@
 # vim election in shell/editors.sh, whether or not the named editor is
 # what the election would have picked, GUI session or not.
 # export VISUAL="nvim"
+
+# zoxide's jump command. `z`/`zi` by default; "cd" makes cd/cdi use zoxide
+# (cd still behaves like cd for paths that exist). Open a new shell after
+# changing it. A cd alias or function you already have is left alone.
+# export ZOXIDE_CMD="cd"
