@@ -53,7 +53,9 @@ run_fzf() {
             printf 'printf "%%s=%%s\\n" %s "${%s-<unset>}"\n' "${v}" "${v}"
         done
     } > "${script}"
-    env -i HOME="${WORK}/home" PATH="${WORK}/bin:/usr/bin:/bin" "$@" "${shell_bin}" "${script}" 2>&1
+    # Only the stubs on PATH: a host's own fd or fdfind (Debian's fd-find)
+    # would otherwise change which command the defaults name.
+    env -i HOME="${WORK}/home" PATH="${WORK}/bin" "$@" "$(command -v "${shell_bin}")" "${script}" 2>&1
 }
 
 value_of() { printf '%s\n' "$1" | grep "^$2=" | sed "s/^$2=//"; }
