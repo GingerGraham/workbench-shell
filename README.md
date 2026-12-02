@@ -25,8 +25,10 @@ wb install --bundle workstation
   the higher-priority engines and no-ops if one is present. See
   [Prompt engine election](#prompt-engine-election) below.
 - zsh plugins: autosuggestions + syntax highlighting (`shell/zsh-plugins.sh`).
-- `direnv` and `fzf` shell integration (`shell/direnv.sh`/`shell/fzf.sh`),
-  plus `direnv-init-project` to scaffold a starter `.envrc`.
+- `direnv`, `fzf` and `zoxide` shell integration
+  (`shell/direnv.sh`/`shell/fzf.sh`/`shell/zoxide.sh`), plus
+  `direnv-init-project` to scaffold a starter `.envrc`. `z` and `zi` jump to
+  directories you've visited; see [zoxide and `cd`](#zoxide-and-cd).
 - `EDITOR`/`VISUAL`/`PAGER`/`BAT_THEME` defaults, with a self-electing
   `VISUAL` priority order — `code-insiders > code > nvim > vim`
   (`shell/editors.sh`).
@@ -37,7 +39,9 @@ wb install --bundle workstation
 - `starship.toml` and `direnv.toml` — kept current until you edit them,
   never touched once you have (workbench-core D81).
 - Installers for `oh-my-posh`, `starship`, `oh-my-zsh`, `zsh`,
-  `zsh-default-shell`, `zsh-plugins`, `direnv`, `fzf` and `neovim` —
+  `zsh-default-shell`, `zsh-plugins`, `direnv`, `fzf`, `neovim` and the
+  everyday tools this module's aliases and fzf setup already use: `zoxide`,
+  `fd`, `bat`, `ripgrep`, `btop`, `tmux`, `dig` and `lsof` —
   `wb tools install <name>` (e.g. `wb tools install neovim`), and
   `wb tools upgrade <name>` to update one that's installed. See
   [What each installer verifies](#what-each-installer-verifies).
@@ -58,6 +62,20 @@ wb install --bundle workstation
 | `direnv` | Distro package; on other distros, direnv's own install script (`direnv.net/install.sh`), **run unverified**. | Homebrew |
 | `fzf` | Distro package; on other distros, the release tarball, checked against the SHA-256 GitHub publishes for it (no published SHA-256, no install). Shell integration needs fzf 0.48.0+; `wb tools upgrade fzf` installs a current one where the distro package is older. | Homebrew |
 | `neovim` | The release tarball, checked against the SHA-256 GitHub publishes for it (no published SHA-256, no install). Skipped when a Neovim you installed some other way is already on `PATH`. | Same |
+| `zoxide`, `fd`, `bat`, `ripgrep` | Distro package, upgraded in place when installed. Where the distro has none, the upstream release tarball, checked against the SHA-256 GitHub publishes for it (no published SHA-256, no install), into `~/.local/bin`. | Homebrew |
+| `btop`, `tmux`, `dig`, `lsof` | Distro package, upgraded in place when installed. No upstream-release fallback. | Homebrew; `dig` and `lsof` ship with macOS, so nothing is installed |
+
+None of the eight tools above is installed over a copy you installed some
+other way (cargo, mise, a Homebrew you set up yourself): the installer says
+where the one it found is, and leaves it. Workbench does not enable EPEL. On
+RHEL, Rocky and Alma, zoxide, fd, bat, ripgrep and btop come from it, so
+enable it first, or install zoxide, fd, bat or ripgrep from the upstream
+release when the installer falls back to it.
+
+**Debian and Ubuntu names.** `fd` and `bat` are installed as `fdfind` and
+`batcat` (`fd` there belongs to a different package, fdclone). Workbench
+aliases `fd` and `bat` to them for interactive use, and fzf's defaults call
+`fdfind` and `batcat` by name, because fzf runs them without your aliases.
 
 The four vendor install scripts (oh-my-posh, starship, oh-my-zsh and
 direnv's) are downloaded to a file and run only if the download
@@ -151,6 +169,27 @@ anything else a `shell/*.sh` file here reads with a default.
 `set-omp-theme-permanent`
 writes into this same file for you, rather than you editing it by hand,
 whatever name the module is registered under.
+
+### zoxide and `cd`
+
+With zoxide installed (`wb tools install zoxide`), a new shell has `z` to
+jump to a directory you've been to (`z proj`) and `zi` to pick one with fzf.
+zoxide learns directories as you move around with any command.
+
+To use zoxide through `cd` itself, add this line to your overrides file
+(`~/.config/workbench/local/overrides/shell.sh`, or `settings.sh` in
+`~/.config/workbench/local/`):
+
+```bash
+export ZOXIDE_CMD="cd"
+```
+
+Open a new shell. `cd` then jumps by partial name and still behaves like `cd`
+for a path that exists, and `cdi` is the picker. A `z`, `zi`, `cd` or `cdi`
+alias or function you already have is left alone: zoxide still learns
+directories, and the first interactive shell says which name it skipped. If
+your own startup file already runs `zoxide init`, workbench does not run it a
+second time.
 
 ### tmux and vim: a block in your own file
 
@@ -280,4 +319,4 @@ module's changes:
 
 - `oh-my-posh`, `starship`, or `oh-my-zsh` for a themed prompt (optional —
   falls back to the loader's bare `PS1`/`PROMPT` if none is present).
-- `direnv`, `fzf` (optional — each guards on its own presence).
+- `direnv`, `fzf`, `zoxide` (optional — each guards on its own presence).
