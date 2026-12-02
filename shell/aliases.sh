@@ -26,6 +26,7 @@ _wb_alias_availability --needs "dig or curl"              _shell_have_ip_lookup 
 _wb_alias_availability --needs "workbench-core's get-functions" _shell_have_get_functions aliases reset-shell rs
 _wb_declare_availability ssh-add       sshclear
 _wb_declare_availability batcat        bat
+_wb_declare_availability fdfind        fd
 _wb_declare_availability python3       python get-python-versions
 _wb_declare_availability pip3          pip
 _wb_declare_availability acpi          battery power
@@ -87,6 +88,18 @@ if command -v batcat &>/dev/null; then
     workbench_alias_define bat shell "batcat"
 elif command -v bat &>/dev/null; then
     workbench_alias_define cat shell "bat -p"
+fi
+
+# ── fd under its Debian name ──────────────────────────────────────────────────
+# Debian and Ubuntu install sharkdp's fd as fdfind (workbench-core D139).
+# Only when no `fd` command exists: on those distros an `fd` on PATH is
+# fdclone, which an alias would hide. `command -v fd` is also true for an
+# alias, so on a reload the alias workbench set earlier must not count as
+# "fd exists" (workbench_alias_is_ours), or it would never be refreshed.
+if command -v fdfind &>/dev/null; then
+    if ! command -v fd &>/dev/null || workbench_alias_is_ours fd; then
+        workbench_alias_define fd shell "fdfind"
+    fi
 fi
 
 # ── Better top ────────────────────────────────────────────────────────────────

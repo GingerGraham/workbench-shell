@@ -41,17 +41,29 @@ if [ -z "${FZF_DEFAULT_OPTS:-}" ]; then
 fi
 
 # ── Default command — prefer fd for speed and .gitignore awareness ────────────
-if command -v fd &>/dev/null; then
+# Debian and Ubuntu install sharkdp's fd as `fdfind`, because `fd` there is
+# fdclone, a file manager (workbench-core D139). fzf runs these through
+# sh -c, where aliases don't exist, so the binary is named here: fdfind
+# first (it can only be sharkdp's), then fd.
+if command -v fdfind &>/dev/null; then
+    _wb_fzf_fd="fdfind"
+elif command -v fd &>/dev/null; then
+    _wb_fzf_fd="fd"
+else
+    _wb_fzf_fd=""
+fi
+if [ -n "${_wb_fzf_fd}" ]; then
     if [ -z "${FZF_DEFAULT_COMMAND:-}" ]; then
-        export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
+        export FZF_DEFAULT_COMMAND="${_wb_fzf_fd} --type f --hidden --follow --exclude .git"
     fi
     if [ -z "${FZF_CTRL_T_COMMAND:-}" ]; then
         export FZF_CTRL_T_COMMAND="${FZF_DEFAULT_COMMAND}"
     fi
     if [ -z "${FZF_ALT_C_COMMAND:-}" ]; then
-        export FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git'
+        export FZF_ALT_C_COMMAND="${_wb_fzf_fd} --type d --hidden --follow --exclude .git"
     fi
 fi
+unset _wb_fzf_fd
 
 # ── Preview — use bat/batcat for syntax-highlighted file previews ─────────────
 if [ -z "${FZF_CTRL_T_OPTS:-}" ]; then
