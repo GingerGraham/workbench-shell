@@ -4,6 +4,8 @@ All notable changes to `workbench-shell` are documented here.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-04
+
 ### Removed
 
 - **`open-workspace` has moved to workbench-devtools.** Run
