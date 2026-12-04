@@ -38,10 +38,6 @@ _wb_declare_availability nordvpn       nordc nordd
 _wb_declare_availability cmatrix       matrix
 _wb_declare_availability it2profile    solarized black smooth
 _wb_declare_availability wb            installers
-# open-workspace is shell/editors.sh's, with a hand-written predicate there.
-# Its needs text goes here: editors.sh is tier env, which loads before core
-# defines _wb_availability_needs (Core API, tier core).
-_wb_availability_needs "VS Code (code or code-insiders)" open-workspace
 
 # ── Aliases yield to what is already there (workbench-core D124) ─────────────
 # workbench never replaces an alias or function it did not define. Every alias

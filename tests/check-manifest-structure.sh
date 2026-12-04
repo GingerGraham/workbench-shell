@@ -102,7 +102,7 @@ declare -a _bash32_patterns=(
 # collide with a shared field delimiter.
 declare -a _bash32_extra_excludes=(
     ""
-    "editors.sh"
+    ""
     ""
     ""
     ""
@@ -112,13 +112,10 @@ declare -a _bash32_extra_excludes=(
 # Core API surface — excluded from this scan the same way workbench-core's
 # own check-bash32-compat.sh excludes prose mentions in comments, since this
 # repo's shell/ intentionally contains bash-version-conditional interactive
-# tweaks (bash.sh/zsh.sh) rather than portable Core API code. editors.sh's
-# open-workspace() is the same class of exception for mapfile specifically:
-# it only calls mapfile behind its own `command -v mapfile` guard, with a
-# bash-3.2-safe `$(...)` array-assignment fallback otherwise — excluded
-# only from the mapfile/readarray pattern above (via
-# _bash32_extra_excludes), so editors.sh still gets scanned for every
-# other bash-4+ construct.
+# tweaks (bash.sh/zsh.sh) rather than portable Core API code. No file has
+# a per-pattern exclusion today: editors.sh had one for open-workspace's
+# guarded mapfile until open-workspace moved to workbench-devtools
+# (workbench-core D142). The mechanism stays for the next guarded case.
 for _i in "${!_bash32_patterns[@]}"; do
     entry="${_bash32_patterns[${_i}]}"
     extra_exclude="${_bash32_extra_excludes[${_i}]}"

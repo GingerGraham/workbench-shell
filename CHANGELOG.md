@@ -4,6 +4,15 @@ All notable changes to `workbench-shell` are documented here.
 
 ## [Unreleased]
 
+### Removed
+
+- **`open-workspace` has moved to workbench-devtools.** Run
+  `wb add devtools` to keep it. It now finds workspaces by Context and
+  Provider under `~/Projects` instead of searching `~/Development/workspaces`,
+  and no longer takes a directory argument. To keep using an old folder, set
+  `WORKBENCH_WORKSPACES_EXTRA_DIRS="~/Development/workspaces"` in
+  `~/.config/workbench/local/settings.sh`.
+
 ## [0.10.0] - 2026-12-02
 
 ### Added
