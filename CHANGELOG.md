@@ -4,6 +4,12 @@ All notable changes to `workbench-shell` are documented here.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-08
+
+### Changed
+
+- Updating documentation
+
 ## [1.0.0] - 2026-12-04
 
 ### Removed
