@@ -4,6 +4,8 @@ All notable changes to `workbench-shell` are documented here.
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-15
+
 ### Fixed
 
 - **`omp-themes` no longer prints `theme_name=...` lines under zsh.** zsh
