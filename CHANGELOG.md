@@ -4,6 +4,15 @@ All notable changes to `workbench-shell` are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **`omp-themes` no longer prints `theme_name=...` lines under zsh.** zsh
+  prints `name=value` when a variable that is already local is declared
+  again without a value, and `omp-themes` declared `theme_name` inside its
+  loop, so a line appeared before every theme after the first. `theme_file`
+  also no longer leaks into your shell as a global. Bash was not affected.
+  See `workbench-core`'s `docs/decisions-log.md` D157.
+
 ## [1.0.1] - 2026-12-08
 
 ### Changed
