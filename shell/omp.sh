@@ -72,8 +72,10 @@ omp-themes() {
         log_error "omp-themes: OMP_THEME_DIR is not set"
         return 1
     fi
+    # Declared once, outside the loop: zsh prints "name=value" when an
+    # already-local name is re-declared without a value (D157).
+    local theme_file theme_name
     command find "${OMP_THEME_DIR}" -maxdepth 1 -type f -name "*.omp.json" | sort | while read -r theme_file; do
-        local theme_name
         theme_name="$(basename "${theme_file}" .omp.json)"
         echo ""
         echo "Theme: ${theme_name}"
