@@ -84,7 +84,7 @@ rc=$?
 [[ "${rc}" -eq 0 ]] && grep -qxF "chsh -s ${STUB_ZSH}" "${LOG}" \
     && ok "install-zsh-default-shell ran 'chsh -s ${STUB_ZSH}' and returned 0" \
     || { fail "install-zsh-default-shell (rc ${rc}): expected one 'chsh -s ${STUB_ZSH}'"; cat "${LOG}"; echo "${out}"; }
-printf '%s\n' "${out}" | grep -q "Log out of your desktop session" \
+grep -q "Log out of your desktop session" <<< "${out}" \
     && ok "the success message says to log out of the desktop session" \
     || { fail "success message doesn't mention logging out"; echo "${out}"; }
 grep -q "^elevate tee -a /etc/shells" "${LOG}" \
@@ -99,7 +99,7 @@ in_bash 'installed-zsh-default-shell' >/dev/null 2>&1 \
 out="$(in_bash 'install-zsh-default-shell' 2>&1)"
 rc=$?
 [[ "${rc}" -eq 0 && "$(chsh_calls)" -eq 0 ]] \
-    && printf '%s\n' "${out}" | grep -q "log out of your desktop session" \
+    && grep -q "log out of your desktop session" <<< "${out}" \
     && ok "re-running it doesn't call chsh again, and says this session predates the change" \
     || { fail "re-run (rc ${rc}) called chsh $(chsh_calls) time(s), or no relogin hint"; echo "${out}"; }
 
@@ -115,8 +115,8 @@ set_login_shell /bin/bash
 out="$(FAKE_CHSH_RC=1 in_bash 'install-zsh-default-shell' 2>&1)"
 rc=$?
 [[ "${rc}" -ne 0 ]] && [[ "$(cat "${FAKE_LOGIN_SHELL_FILE}")" == "/bin/bash" ]] \
-    && printf '%s\n' "${out}" | grep -q "chsh failed" \
-    && ! printf '%s\n' "${out}" | grep -q "Login shell changed" \
+    && grep -q "chsh failed" <<< "${out}" \
+    && ! grep -q "Login shell changed" <<< "${out}" \
     && ok "chsh failing: non-zero exit, error reported, no 'changed' message" \
     || { fail "chsh failing (rc ${rc}) was not reported as a failure"; echo "${out}"; }
 
