@@ -4,6 +4,8 @@ All notable changes to `workbench-shell` are documented here.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-17
+
 ### Changed
 
 - **Your tmux config and vimrc are no longer created without asking.** With
