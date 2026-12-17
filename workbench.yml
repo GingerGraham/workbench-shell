@@ -10,7 +10,7 @@
 version: 2
 branch: main
 
-core_api: ">=1.10 <2.0"
+core_api: ">=1.18 <2.0"
 sync:
   enabled: true
 
@@ -32,10 +32,28 @@ deploy:
 layers:
   # D82: workbench-core adds a block at the top of your own tmux and vim
   # config that includes these. Anything you set in your file wins.
+  # preference (workbench-core D174): where you have no tmux config or
+  # vimrc, workbench asks before adding these, showing the summary.
   - tool: tmux.conf
     src: files/tmux.conf
+    preference: true
+    summary:
+      - mouse on
+      - 10000 lines of scrollback
+      - windows and panes numbered from 1; windows renumber when one closes
+      - 256-colour terminal, with true-colour passthrough
   - tool: vimrc
     src: files/vimrc
+    preference: true
+    summary:
+      - line numbers, absolute and relative
+      - 4-space indents with spaces, and auto-indent
+      - lines wrap at 100 characters as you type
+      - mouse on
+      - the industry colour scheme
+      - incremental smart-case search, with matches highlighted
+      - folding by indent
+      - autowrite on; reads a .vimrc from the folder you start vim in
 
 register:
   shell:

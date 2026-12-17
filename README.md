@@ -39,7 +39,7 @@ Three prompt engines are supported: oh-my-posh, starship and oh-my-zsh. If more 
 `VISUAL` is picked from VS Code, Neovim or Vim, and `EDITOR`, `PAGER` and `BAT_THEME` get defaults. Anything you set yourself wins. [Editors](docs/editors.md) has the order.
 
 ### tmux and vim
-workbench adds one marked block to the top of your own tmux config and vimrc. Your settings sit below it and win. The tmux plugins are a separate, optional step. [tmux and vim](docs/tmux-vim.md) explains both.
+workbench adds one marked block to the top of your own tmux config and vimrc. Your settings sit below it and win. If you have no tmux config or vimrc, workbench asks before adding its defaults and shows what they change: `wb files resolve shell vimrc use|keep` answers later, and `tmux.conf` works the same. The tmux plugins are a separate, optional step. [tmux and vim](docs/tmux-vim.md) explains both.
 
 ### Navigation
 zoxide gives you `z` and `zi`. fzf gives you key bindings for history, files and directories, and fd and bat make them faster and prettier. [Navigation](docs/navigation.md) covers the defaults and what they change.

@@ -20,6 +20,10 @@ diff ~/.tmux.conf ~/.local/share/workbench/modules/shell/current/files/tmux.conf
 
 Use `~/.config/tmux/tmux.conf` in the second command if that is where your tmux config is.
 
+## Defaults added without asking
+
+On a host where workbench created your tmux config or vimrc only to hold its block, the first update after workbench-core 2.40 asks once, for each file, whether to keep workbench's defaults (`use`) or go back to the tools' own (`keep`, which removes the block, and the file too if nothing else is in it). `wb files resolve shell all use --yes` answers `use` for both. Files you already had are not asked about.
+
 ## If you used the tmux plugins
 
 The tmux plugins became optional in 0.8.6. The block used to declare the plugins and run TPM from the top of your file. It now holds only plain settings. **Your tmux loses the theme and plugins until you add this as the last line of your own tmux config:**
