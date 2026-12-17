@@ -97,6 +97,23 @@ else
     echo "SKIP: vim not installed — vim behaviour checks skipped"
 fi
 
+
+# ── No config of your own, and nobody to ask (workbench-core D174): nothing
+# is created, and both layers wait as 'undecided'. ─────────────────────────
+export HOME="${WORK}/home-fresh"
+export XDG_CONFIG_HOME="${HOME}/.config"
+export XDG_DATA_HOME="${HOME}/.local/share"
+mkdir -p "${HOME}"
+run "${WB}" add "${MODULE_NAME}" "${MODULE_URL}" </dev/null || fail "wb add on a fresh HOME"
+run "${WB}" track "${MODULE_NAME}" --branch "${MODULE_BRANCH}" </dev/null || fail "wb track on a fresh HOME"
+run "${WB}" update "${MODULE_NAME}" </dev/null || fail "wb update on a fresh HOME"
+[[ ! -e "${HOME}/.vimrc" && ! -e "${HOME}/.tmux.conf" && ! -e "${XDG_CONFIG_HOME}/tmux/tmux.conf" ]] \
+    && ok "fresh HOME, no terminal: no vimrc or tmux config is created" \
+    || fail "a tmux or vim config was created unasked"
+pending="$(cat "${XDG_DATA_HOME}/workbench/modules/${MODULE_NAME}/files.pending" 2>/dev/null)"
+[[ "${pending}" == *"~/.vimrc#under|undecided"* && "${pending}" == *"tmux.conf#under|undecided"* ]] \
+    && ok "fresh HOME, no terminal: vimrc and tmux.conf are listed undecided" \
+    || { fail "pending: ${pending}"; }
 echo
 echo "==============================="
 echo "Total OK/FAIL checks: ${check_no}, failed: ${FAILED}"

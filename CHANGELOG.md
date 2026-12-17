@@ -4,6 +4,17 @@ All notable changes to `workbench-shell` are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- **Your tmux config and vimrc are no longer created without asking.** With
+  no tmux config or vimrc of your own, workbench now asks before adding its
+  defaults, and shows what they change (mouse on, relative line numbers, a
+  colour scheme, wrapping at 100 columns in vim, and so on). Say no and the
+  tools keep their own defaults. With no terminal to ask in, it waits:
+  `wb files resolve shell vimrc use|keep` decides. A tmux config or vimrc
+  workbench already created on your behalf is asked about once on the next
+  update. Needs workbench-core with Core API 1.18.
+
 ## [1.0.2] - 2026-12-15
 
 ### Fixed

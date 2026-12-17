@@ -20,7 +20,7 @@ set -g mouse off        # yours: wins, because tmux keeps the last value
 
 Both tools use the last value they read, so what you write below the block wins.
 
-- **Which file.** The one the tool already reads. For tmux: `~/.tmux.conf`, then `~/.config/tmux/tmux.conf`. For vim: `~/.vimrc`, then `~/.vim/vimrc`, then `~/.config/vim/vimrc`. If you have none, workbench creates `~/.config/tmux/tmux.conf` (`~/.tmux.conf` before tmux 3.1) and `~/.vimrc`. It never creates a second file beside yours.
+- **Which file.** The one the tool already reads. For tmux: `~/.tmux.conf`, then `~/.config/tmux/tmux.conf`. For vim: `~/.vimrc`, then `~/.vim/vimrc`, then `~/.config/vim/vimrc`. If you have none, workbench asks before adding its defaults and shows what they change. Say yes and it creates `~/.config/tmux/tmux.conf` (`~/.tmux.conf` before tmux 3.1) and `~/.vimrc`. Say no and tmux and vim keep their own defaults. With no terminal to ask in, it waits, and a new shell reminds you. It never creates a second file beside yours.
 - **Your settings win.** Everything outside the block is yours and is never changed. Put your settings below it.
 - **The defaults are not editable.** The files the block loads are replaced on every update. Change a setting by overriding it below the block.
 
@@ -28,28 +28,30 @@ Both tools use the last value they read, so what you write below the block wins.
 
 ## What the defaults set
 
-### tmux
+<!-- workbench:preferences:start -->
+<!-- Generated from the summary: lines in workbench.yml. Edit them there, then run workbench-core's .github/scripts/module-ci/check-preference-docs.sh --write. -->
 
-| Setting | Value |
-|---|---|
-| Terminal | `screen-256color`, with true-colour passthrough |
-| Mouse | on |
-| History | 10000 lines |
-| Window and pane numbers | start at 1, and renumber when a window closes |
+**tmux** (`tmux.conf`)
+
+- mouse on
+- 10000 lines of scrollback
+- windows and panes numbered from 1; windows renumber when one closes
+- 256-colour terminal, with true-colour passthrough
+
+**vim** (`vimrc`)
+
+- line numbers, absolute and relative
+- 4-space indents with spaces, and auto-indent
+- lines wrap at 100 characters as you type
+- mouse on
+- the industry colour scheme
+- incremental smart-case search, with matches highlighted
+- folding by indent
+- autowrite on; reads a .vimrc from the folder you start vim in
+
+<!-- workbench:preferences:end -->
 
 The shell is not set. tmux uses your login shell. The block also holds default values for the plugin options in the next section. They do nothing unless you add the plugins.
-
-### vim
-
-The vim defaults are small, so they work on any server with a standard vim:
-
-- Filetype detection, syntax highlighting and UTF-8.
-- Absolute and relative line numbers.
-- Four-space indents using spaces, with auto-indent.
-- Incremental, smart-case search, with matches highlighted.
-- Mouse on, and the `industry` colour scheme.
-- Folding by indent.
-- `autowrite` on. `exrc` and `secure` on, so vim reads a `.vimrc` from the folder you start it in, but runs only a restricted set of commands from it.
 
 For the full editor experience, use Neovim: `wb tools install neovim`. This module installs it but ships no Neovim config.
 
@@ -102,6 +104,8 @@ To remove or change the blocks:
 ```sh
 wb files policy shell tmux.conf skip    # remove the tmux block, and never add it again
 wb files policy shell vimrc skip        # the same for vim
+wb files resolve shell vimrc use        # where you have no config: add the defaults
+wb files resolve shell vimrc keep       # ...or keep vim's own (the same for tmux.conf)
 wb add shell --skip-layer tmux.conf     # never add it in the first place
 wb files use shell tmux.conf            # back up your file, and leave only the block
 wb files restore shell tmux.conf        # put your file back
