@@ -28,7 +28,8 @@ ok()   { check_no=$((check_no + 1)); echo "OK:   [$check_no] $*"; }
 fail() { check_no=$((check_no + 1)); echo "FAIL: [$check_no] $*"; FAILED=$((FAILED + 1)); }
 
 WORK="$(mktemp -d)"
-trap 'tmux -L wb-add-to-core kill-server 2>/dev/null; rm -rf "${WORK}"' EXIT
+# Snapshots are read-only: unseal them before deleting.
+trap 'tmux -L wb-add-to-core kill-server 2>/dev/null; chmod -R u+w "${WORK}" 2>/dev/null; rm -rf "${WORK}"' EXIT
 export HOME="${WORK}/home"
 export XDG_CONFIG_HOME="${HOME}/.config"
 export XDG_DATA_HOME="${HOME}/.local/share"
@@ -98,8 +99,12 @@ else
 fi
 
 
-# ── No config of your own, and nobody to ask (workbench-core D174): nothing
-# is created, and both layers wait as 'undecided'. ─────────────────────────
+# ── No config of your own, and nobody to ask (workbench-core D174). ─────────
+# Module CI adds the latest release first and then tracks this branch, so a
+# release from before preference layers may already have created the files:
+# they wait as 'review'. Once the release has them, the files are never
+# created and wait as 'undecided'. Either way nothing is added unasked and
+# both layers are waiting on the user until they answer.
 export HOME="${WORK}/home-fresh"
 export XDG_CONFIG_HOME="${HOME}/.config"
 export XDG_DATA_HOME="${HOME}/.local/share"
@@ -107,13 +112,23 @@ mkdir -p "${HOME}"
 run "${WB}" add "${MODULE_NAME}" "${MODULE_URL}" </dev/null || fail "wb add on a fresh HOME"
 run "${WB}" track "${MODULE_NAME}" --branch "${MODULE_BRANCH}" </dev/null || fail "wb track on a fresh HOME"
 run "${WB}" update "${MODULE_NAME}" </dev/null || fail "wb update on a fresh HOME"
-[[ ! -e "${HOME}/.vimrc" && ! -e "${HOME}/.tmux.conf" && ! -e "${XDG_CONFIG_HOME}/tmux/tmux.conf" ]] \
-    && ok "fresh HOME, no terminal: no vimrc or tmux config is created" \
-    || fail "a tmux or vim config was created unasked"
 pending="$(cat "${XDG_DATA_HOME}/workbench/modules/${MODULE_NAME}/files.pending" 2>/dev/null)"
-[[ "${pending}" == *"~/.vimrc#under|undecided"* && "${pending}" == *"tmux.conf#under|undecided"* ]] \
-    && ok "fresh HOME, no terminal: vimrc and tmux.conf are listed undecided" \
-    || { fail "pending: ${pending}"; }
+[[ "${pending}" =~ vimrc#under\|(undecided|review) && "${pending}" =~ tmux.conf#under\|(undecided|review) ]] \
+    && ok "fresh HOME, no terminal: vimrc and tmux.conf are waiting on you (undecided or review)" \
+    || fail "pending: ${pending}"
+if [[ "${pending}" == *"|undecided"* ]]; then
+    [[ ! -e "${HOME}/.vimrc" && ! -e "${HOME}/.tmux.conf" && ! -e "${XDG_CONFIG_HOME}/tmux/tmux.conf" ]] \
+        && ok "fresh HOME, no terminal: undecided means no vimrc or tmux config was created" \
+        || fail "undecided, but a tmux or vim config exists"
+fi
+run "${WB}" files resolve "${MODULE_NAME}" all keep --yes </dev/null || fail "wb files resolve all keep"
+[[ ! -e "${HOME}/.vimrc" && ! -e "${HOME}/.tmux.conf" && ! -e "${XDG_CONFIG_HOME}/tmux/tmux.conf" ]] \
+    && ok "resolve all keep: no vimrc or tmux config remains" \
+    || fail "a tmux or vim config remains after 'resolve all keep'"
+[[ ! -s "${XDG_DATA_HOME}/workbench/modules/${MODULE_NAME}/files.pending" ]] \
+    && ok "resolve all keep: nothing is waiting any more" \
+    || fail "still pending: $(cat "${XDG_DATA_HOME}/workbench/modules/${MODULE_NAME}/files.pending")"
+
 echo
 echo "==============================="
 echo "Total OK/FAIL checks: ${check_no}, failed: ${FAILED}"
