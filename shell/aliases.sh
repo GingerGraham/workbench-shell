@@ -17,6 +17,16 @@ _shell_in_zsh()          { [[ -n "${ZSH_VERSION:-}" ]]; }
 _shell_in_bash()         { [[ -n "${BASH_VERSION:-}" && -z "${ZSH_VERSION:-}" ]]; }
 _shell_have_ip_lookup()  { command -v dig &>/dev/null || command -v curl &>/dev/null; }
 _shell_have_get_functions() { command -v get-functions &>/dev/null; }
+# True when Insiders is the only VS Code. Stable is looked for as a program on
+# PATH: after a reload, `command -v code` would find the alias defined below.
+_shell_only_code_insiders() {
+    command -v code-insiders &>/dev/null || return 1
+    if [[ -n "${ZSH_VERSION:-}" ]]; then
+        ! whence -p code &>/dev/null
+    else
+        ! type -P code &>/dev/null
+    fi
+}
 _wb_alias_availability --needs "ip (iproute2) or netstat" _shell_have_route_tool routeprint printrt
 _wb_alias_availability --needs "bat (bat or batcat)"      _shell_have_bat cat
 _wb_alias_availability --needs "btop or htop"             _shell_have_top top
@@ -31,7 +41,7 @@ _wb_declare_availability python3       python get-python-versions
 _wb_declare_availability pip3          pip
 _wb_declare_availability acpi          battery power
 _wb_declare_availability tmux          tmux-new tmux-attach tmux-reload
-_wb_declare_availability code-insiders code
+_wb_alias_availability --needs "VS Code Insiders, with no stable VS Code" _shell_only_code_insiders code
 _wb_declare_availability wl-copy       copy clip
 _wb_declare_availability nautilus      explorer
 _wb_declare_availability nordvpn       nordc nordd
@@ -168,7 +178,8 @@ if command -v tmux &>/dev/null; then
 fi
 
 # ── VS Code ───────────────────────────────────────────────────────────────────
-if command -v code-insiders &>/dev/null; then
+# `code` stays stable VS Code. It runs Insiders only where stable is absent.
+if _shell_only_code_insiders; then
     workbench_alias_define code shell "code-insiders"
 fi
 

@@ -17,7 +17,7 @@ _wb_editor_preset="${EDITOR:-}"
 # override path (module-authoring.md's "already has an escape hatch"
 # case) — no WORKBENCH_OVERRIDE_* needed for it.
 #
-# Priority: code-insiders/code (GUI sessions only) > nvim > vim. nvim
+# Priority: code, then code-insiders (GUI sessions only) > nvim > vim. nvim
 # isn't GUI-specific, so it's checked regardless of DISPLAY/WAYLAND_DISPLAY
 # — it's the fallback for "no GUI editor won, but something better than
 # bare vim is installed".
@@ -28,10 +28,10 @@ elif [[ -z "${VISUAL:-}" ]]; then
     _gui_available=false
     [[ -n "${DISPLAY}" || -n "${WAYLAND_DISPLAY}" || "${WORKBENCH_OS}" == "Mac" ]] && _gui_available=true
 
-    if [[ "${_gui_available}" == "true" ]] && [[ -x "$(command -v code-insiders 2>/dev/null)" ]]; then
-        VISUAL="code-insiders --wait"
-    elif [[ "${_gui_available}" == "true" ]] && [[ -x "$(command -v code 2>/dev/null)" ]]; then
+    if [[ "${_gui_available}" == "true" ]] && [[ -x "$(command -v code 2>/dev/null)" ]]; then
         VISUAL="code --wait"
+    elif [[ "${_gui_available}" == "true" ]] && [[ -x "$(command -v code-insiders 2>/dev/null)" ]]; then
+        VISUAL="code-insiders --wait"
     elif [[ -x "$(command -v nvim 2>/dev/null)" ]]; then
         VISUAL="nvim"
     else

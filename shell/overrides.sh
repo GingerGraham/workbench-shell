@@ -28,7 +28,7 @@
 # oh-my-zsh theme name.
 # export ZSH_THEME="robbyrussell"
 
-# Editor of choice. Wins outright over the code-insiders > code > nvim >
+# Editor of choice. Wins outright over the code > code-insiders > nvim >
 # vim election in shell/editors.sh, whether or not the named editor is
 # what the election would have picked, GUI session or not.
 # export VISUAL="nvim"
