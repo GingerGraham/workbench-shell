@@ -4,6 +4,10 @@ All notable changes to `workbench-shell` are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- With both VS Code and VS Code Insiders installed, `code` now runs stable VS Code, and `VISUAL` defaults to `code --wait`. Insiders is used only where stable VS Code is not installed. To keep Insiders as your editor, set `VISUAL="code-insiders --wait"`.
+
 ## [1.1.0] - 2026-12-17
 
 ### Changed

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # tests/check-editor-override.sh — workbench-shell
 # Verifies shell/editors.sh's VISUAL election: with no VISUAL already set,
-# the priority (code-insiders > code, GUI sessions only > nvim > vim)
+# the priority (code > code-insiders, GUI sessions only > nvim > vim)
 # runs unchanged; with VISUAL already set upstream (this module's own
 # overrides.sh, or workbench-core's settings.sh), that value wins outright
 # and the election never runs, GUI or not.
@@ -76,6 +76,18 @@ result="$(run_editors "${WORK}/bin-code-and-nvim" "" "yes" | tail -1)"
 [[ "${result}" == "code-insiders --wait" ]] \
     && ok "no preset: code-insiders outranks nvim when both are present" \
     || fail "no preset, both present: expected 'code-insiders --wait', got '${result}'"
+
+# 2a. Stable and Insiders both installed: stable wins.
+mkdir -p "${WORK}/bin-both"
+for f in "${WORK}/bin-both/code" "${WORK}/bin-both/code-insiders"; do
+    printf '#!/usr/bin/env bash\n' > "${f}"
+    chmod +x "${f}"
+done
+result="$(run_editors "${WORK}/bin-both" "" "yes" | tail -1)"
+# shellcheck disable=SC2015
+[[ "${result}" == "code --wait" ]] \
+    && ok "no preset, both VS Codes: stable wins" \
+    || fail "no preset, both VS Codes: expected 'code --wait', got '${result}'"
 
 # 3. No preset VISUAL, GUI session, only nvim installed (no code/code-
 #    insiders) — nvim wins over the bare vim fallback.

@@ -14,7 +14,7 @@ workbench-shell sets the variables at the start of each shell, in this order. Th
 
 1. **You already set it.** Whatever `VISUAL` holds is kept: from your environment, your overrides file or `settings.sh`.
 2. **You set only `EDITOR`.** `VISUAL` becomes the same as `EDITOR`. A host that sets only `EDITOR` means "this is my editor", and choosing a different `VISUAL` would make git and crontab open something else.
-3. **A desktop session with VS Code.** In a graphical session (`DISPLAY` or `WAYLAND_DISPLAY` is set, or you are on macOS), `code-insiders --wait` if it is installed, otherwise `code --wait`. The `--wait` flag makes the editor block until you close the file, which git needs.
+3. **A desktop session with VS Code.** In a graphical session (`DISPLAY` or `WAYLAND_DISPLAY` is set, or you are on macOS), `code --wait` if stable VS Code is installed, otherwise `code-insiders --wait`. The `--wait` flag makes the editor block until you close the file, which git needs.
 4. **Neovim**, if `nvim` is installed. It is checked whether or not you are in a graphical session.
 5. **Vim.**
 

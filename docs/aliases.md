@@ -56,7 +56,7 @@ Lists the Python 3 programs in `/usr/bin` and `/usr/local/bin` with their versio
 - **`sshclear` removes every key from your running ssh-agent** (`ssh-add -D`). The keys stay on disk, but you will be asked for passphrases again when you next use them. With a password-manager agent, the effect depends on that agent.
 - **`cat` and `bat`.** With bat installed, `cat` is `bat -p`. Use `command cat` for the real one. See [Navigation](navigation.md#cat).
 - **`ls`.** workbench does not define `ls`. `lsa` and `lsr` call the real `ls` directly, so an `ls` alias of yours (eza, say) does not change them.
-- **`code`** is an alias for `code-insiders`, and exists only when Insiders is installed. Plain VS Code needs no alias.
+- **`code`** is an alias for `code-insiders`, and exists only when Insiders is installed without stable VS Code. With stable installed, `code` is stable VS Code.
 - **`sshhosts`** runs `list-ssh-hosts` when [workbench-ssh](https://github.com/GingerGraham/workbench-ssh/blob/main/docs/reference.md#list-ssh-hosts) is installed. Without it, it prints the `Host` lines of `~/.ssh/config`, which does not include hosts from `config.d`.
 
 ## Related

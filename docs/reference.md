@@ -52,7 +52,7 @@ An alias is skipped when you already have an alias or function of that name. [Al
 | `power` | `acpi -a` | `acpi` is installed |
 | `tmux-new` | `tmux new-session -s main` | tmux is installed |
 | `tmux-attach` | `tmux attach-session -t main` | tmux is installed |
-| `code` | `code-insiders` | `code-insiders` is installed |
+| `code` | `code-insiders` | `code-insiders` is installed and stable VS Code (`code`) is not |
 | `copy`, `clip` | `wl-copy` | `wl-copy` is installed (Wayland) |
 | `explorer` | `nautilus --browser &` | `nautilus` is installed |
 | `nordc` | `nordvpn connect` | `nordvpn` is installed |
